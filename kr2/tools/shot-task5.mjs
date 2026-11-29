@@ -1,5 +1,5 @@
-// КР2, задание 5. Реальный прогон приложения ПР6: сброс данных,
-// фильтр completed=false, отметка задачи 4 выполненной, захват Network.
+// КР2, задание 5. Финальный сценарий: приложение ПР6, фильтр completed=false,
+// отметка задачи 4 выполненной, скриншот списка и панели Network.
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -14,29 +14,20 @@ function esc(value) {
   return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-const chrome = await launchChrome({ port: 9363 });
+const chrome = await launchChrome({ port: 9375 });
 try {
   const page = await chrome.newPage({ width: 1120, height: 1000, scale: 2 });
   await page.send("Network.enable", {}, page.sessionId);
 
   let captured = [];
   const requests = new Map();
-
   chrome.on("Network.requestWillBeSent", (params, sessionId) => {
     if (sessionId !== page.sessionId) return;
     if (!params.request.url.includes("/api/")) return;
-    const entry = {
-      requestId: params.requestId,
-      method: params.request.method,
-      url: params.request.url,
-      type: params.type,
-      status: null,
-      mimeType: null,
-    };
+    const entry = { requestId: params.requestId, method: params.request.method, url: params.request.url, type: params.type, status: null, mimeType: null };
     requests.set(params.requestId, entry);
     captured.push(entry);
   });
-
   chrome.on("Network.responseReceived", (params, sessionId) => {
     if (sessionId !== page.sessionId) return;
     const entry = requests.get(params.requestId);
@@ -45,64 +36,71 @@ try {
     entry.mimeType = params.response.mimeType;
   });
 
-  console.log("Открываю приложение…");
   await page.goto(APP);
-  const initial = await page.evaluate(`(async () => {
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-    for (let i = 0; i < 100; i += 1) {
-      if (document.querySelectorAll("#task-list > [data-task-id]").length > 0) break;
+  const ready = await page.evaluate(`(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const s = Date.now(); while (Date.now() - s < 15000) { if (document.querySelectorAll("#task-list > [data-task-id]").length > 0) return true; await wait(50); } return false; })()`);
+  if (!ready) throw new Error("Список не загрузился");
+
+  // Применяем фильтр completed=false.
+  await page.evaluate(`(async () => { const wait = (ms) => new Promise((r) => setTimeout(r, ms)); const s = Date.now(); while (Date.now() - s < 15000) { const n = document.querySelectorAll("#task-list > [data-task-id]").length; const t = Number(document.querySelector("#task-total")?.textContent); if (n > 0 && Number.isFinite(t)) return true; await wait(50); } return false; })()`);
+  await page.evaluate(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const s = Date.now();
+    while (Date.now() - s < 15000) {
+      const n = document.querySelectorAll("#task-list > [data-task-id]").length;
+      const t = Number(document.querySelector("#task-total")?.textContent);
+      if (n > 0 && Number.isFinite(t)) break;
       await wait(50);
     }
-    document.querySelector("#reset-data").click();
-    await wait(800);
     const select = document.querySelector("#filter-completed");
     select.value = "false";
     select.dispatchEvent(new Event("change", { bubbles: true }));
     document.querySelector("#filters-form").requestSubmit();
-    for (let i = 0; i < 100; i += 1) {
-      const cards = [...document.querySelectorAll("#task-list > [data-task-id]")];
-      if (cards.length > 0 && cards.length < 12) break;
+    const s2 = Date.now();
+    while (Date.now() - s2 < 15000) {
+      const n = document.querySelectorAll("#task-list > [data-task-id]").length;
+      const t = Number(document.querySelector("#task-total")?.textContent);
+      if (n > 0 && Number.isFinite(t)) break;
       await wait(50);
     }
-    return {
-      ids: [...document.querySelectorAll("#task-list > [data-task-id]")].map((el) => Number(el.dataset.taskId)),
-      total: document.querySelector("#task-total")?.textContent ?? null,
-      hasTask4: Boolean(document.querySelector('[data-task-id="4"]')),
-    };
+    await wait(700);
+    return [...document.querySelectorAll("#task-list > [data-task-id]")].map((el) => Number(el.dataset.taskId));
   })()`);
-  if (!initial.hasTask4) throw new Error("После фильтра completed=false нет задачи 4");
-  console.log("До отметки:", JSON.stringify(initial));
+  const filtered = await page.evaluate(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await wait(700);
+    return [...document.querySelectorAll("#task-list > [data-task-id]")].map((el) => Number(el.dataset.taskId));
+  })()`);
+  console.log("После фильтра completed=false:", JSON.stringify(filtered));
+  if (!filtered.includes(4)) throw new Error("После фильтра задачи 4 нет");
 
-  // Дальше интересуют только запросы самой смены статуса.
   captured = [];
-
   const toggled = await page.evaluate(`(async () => {
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     document.querySelector('[data-task-id="4"] [data-action="toggle"]').click();
-    for (let i = 0; i < 100; i += 1) {
-      if (!document.querySelector('[data-task-id="4"]')) break;
+    const s = Date.now();
+    let gone = false;
+    while (Date.now() - s < 15000) {
+      if (!document.querySelector('[data-task-id="4"]')) { gone = true; break; }
       await wait(50);
     }
+    if (!gone) throw new Error("Задача 4 не исчезла после PATCH");
+    await wait(1200);
     return {
-      hasTask4: Boolean(document.querySelector('[data-task-id="4"]')),
       ids: [...document.querySelectorAll("#task-list > [data-task-id]")].map((el) => Number(el.dataset.taskId)),
       total: document.querySelector("#task-total")?.textContent ?? null,
       message: document.querySelector("#operation-message")?.textContent ?? null,
     };
   })()`);
-  if (toggled.hasTask4) throw new Error("Задача 4 осталась в выборке completed=false");
+  console.log("После отметки:", JSON.stringify(toggled));
 
   const patch = captured.find((item) => item.method === "PATCH" && /\/api\/tasks\/4$/.test(item.url));
   const get = captured.find((item) => item.method === "GET" && item.url.includes("/api/tasks?") && item.url.includes("completed=false"));
-  if (!patch || patch.status !== 200) throw new Error("Не зафиксирован PATCH /api/tasks/4 200");
-  if (!get || get.status !== 200) throw new Error("Не зафиксирован GET с completed=false 200");
-  console.log("После отметки:", JSON.stringify(toggled));
-  console.log("Network:", JSON.stringify(captured.map((item) => ({ method: item.method, url: item.url, status: item.status }))));
+  if (!patch || patch.status !== 200) throw new Error("PATCH /api/tasks/4 200 не подтверждён: " + JSON.stringify(captured.map((i) => ({ m: i.method, u: i.url, s: i.status }))));
+  if (!get || get.status !== 200) throw new Error("GET completed=false 200 не подтверждён: " + JSON.stringify(captured.map((i) => ({ m: i.method, u: i.url, s: i.status }))));
+  console.log("Network:", JSON.stringify(captured.map((i) => ({ m: i.method, u: i.url, s: i.status }))));
 
   const appHeight = await page.evaluate("document.documentElement.scrollHeight");
-  await page.send("Emulation.setDeviceMetricsOverride", {
-    width: 1120, height: appHeight, deviceScaleFactor: 2, mobile: false,
-  }, page.sessionId);
+  await page.send("Emulation.setDeviceMetricsOverride", { width: 1120, height: appHeight, deviceScaleFactor: 2, mobile: false }, page.sessionId);
   const dir = mkdtempSync(path.join(tmpdir(), "kr2-task5-"));
   const appShot = path.join(dir, "app.png");
   await page.screenshot(appShot, { clipWidth: 1120, clipHeight: appHeight });
@@ -110,11 +108,9 @@ try {
 
   const rows = captured.map((item) => {
     const url = new URL(item.url);
-    return `<tr><td class="name">${esc(url.pathname + url.search)}</td>` +
-      `<td class="method ${esc(item.method)}">${esc(item.method)}</td>` +
-      `<td class="status ${item.status === 200 ? "ok" : ""}">${esc(item.status ?? "—")}</td>` +
-      `<td>${esc(item.type)}</td></tr>`;
+    return `<tr><td class="name">${esc(url.pathname + url.search)}</td><td class="method ${esc(item.method)}">${esc(item.method)}</td><td class="status ${item.status === 200 ? "ok" : ""}">${esc(item.status ?? "—")}</td><td>${esc(item.type)}</td></tr>`;
   }).join("");
+  const pretty = JSON.stringify({ version: 1, tasks: captured }, null, 2);
 
   const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><style>
     html,body { margin:0; background:#ffffff; font-family:"Segoe UI",Arial,sans-serif; }
@@ -152,7 +148,7 @@ try {
       <div class="dt-head"><span>Elements</span><span>Console</span><span>Sources</span><span class="on">Network</span><span>Application</span></div>
       <div class="panel">
         <h3>Network</h3>
-        <div class="sub">Фильтр: <code>api</code>. Запросы, выполненные после нажатия «Выполнить» у задачи 4.</div>
+        <div class="sub">Запросы, выполненные при отметке задачи id = 4 на фильтре completed=false.</div>
         <table>
           <tr><th>Name</th><th>Method</th><th>Status</th><th>Type</th></tr>
           ${rows}
@@ -160,7 +156,7 @@ try {
         <div class="summary">
           PATCH <code>/api/tasks/4</code> → <b>${esc(patch.status)}</b>;
           следующий GET <code>/api/tasks?completed=false</code> → <b>${esc(get.status)}</b>.
-          Задача 4 исчезла из выборки, найдено задач: <b>${esc(toggled.total)}</b>.
+          Задача 4 исчезла из выборки; найдено задач: <b>${esc(toggled.total)}</b>.
           Сообщение: «${esc(toggled.message)}».
         </div>
       </div>
