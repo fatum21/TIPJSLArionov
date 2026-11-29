@@ -1,13 +1,13 @@
 /*
  * selftest.js. Полная самопроверка требований КР1.
- * Запуск:  node checks/selftest.js
+ * Запуск:  node kr1/checks/selftest.js
  */
 
 'use strict';
 
 var path = require('path');
-var progress = require(path.join(__dirname, '..', 'src', 'progress.js'));
-var tm = require(path.join(__dirname, '..', 'src', 'tasks.js'));
+var progress = require(path.join(__dirname, '..', '..', 'practice-01', 'src', 'progress.js'));
+var tm = require(path.join(__dirname, '..', '..', 'practice-02', 'src', 'tasks.js'));
 
 var passed = 0;
 var failed = 0;

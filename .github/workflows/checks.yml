@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  selftest:
-    name: Самопроверка
+  checks:
+    name: Проверки ПР1–ПР6, КР1 и КР2
     runs-on: ubuntu-latest
 
     steps:
@@ -18,14 +18,47 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Задание 1. Сводка
-        run: node checks/check1.js
+      - name: ПР1. Сводка выполнения задач
+        run: node practice-01/checks/check1.js
 
-      - name: Задание 2. Отбор задач
-        run: node checks/check2.js
+      - name: ПР2. Отбор задач и смена статуса
+        run: |
+          node practice-02/checks/check2.js
+          node practice-02/checks/check3.js
 
-      - name: Задание 3. Смена статуса
-        run: node checks/check3.js
+      - name: ПР4. Сервис и модули
+        run: |
+          node practice-04/checks/service.checks.js
+          node practice-04/checks/modules.checks.js
 
-      - name: Все требования сразу
-        run: node checks/selftest.js
+      - name: ПР5. API, клиент и интеграция
+        run: |
+          node practice-05/checks/api-server.checks.js
+          node practice-05/checks/api-client.checks.js
+          node practice-05/checks/integration.checks.js
+
+      - name: ПР6. API, модули и интеграция
+        run: |
+          node practice-06/checks/api-server.checks.js
+          node practice-06/checks/modules.checks.js
+          node practice-06/checks/integration.checks.js
+
+      - name: КР1. Все требования сразу
+        run: node kr1/checks/selftest.js
+
+      - name: КР2. Задание 1. Проверка названия
+        run: node kr2/verify-01.mjs
+
+      - name: КР2. Задания 3–4. Запросы к API ПР5
+        run: |
+          node practice-05/api/server.mjs &
+          API_PID=$!
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:5505/api/health > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          node kr2/verify-03.mjs
+          node kr2/verify-04.mjs
+          kill $API_PID
