@@ -8,7 +8,7 @@ on:
 
 jobs:
   checks:
-    name: Проверки ПР1–ПР6, КР1 и КР2
+    name: Проверки ПР1–ПР10 и КР1–КР3
     runs-on: ubuntu-latest
 
     steps:
@@ -61,4 +61,124 @@ jobs:
           done
           node kr2/verify-03.mjs
           node kr2/verify-04.mjs
+          kill $API_PID
+
+      - name: ПР7. Тесты и сборка React-приложения
+        working-directory: practice-07
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: ПР8. API, интеграция, React и сборка
+        working-directory: practice-08
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: ПР9. Модульные и HTTP-проверки
+        working-directory: practice-09
+        run: |
+          npm ci
+          npm test
+
+      - name: ПР10. Чтение, запись и интеграция
+        working-directory: practice-10
+        run: |
+          npm ci
+          npm test
+
+      - name: КР3. GET /api/tasks?completed=true
+        run: |
+          npm --prefix practice-09 ci
+          node practice-09/src/server.js &
+          API_PID=$!
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:5505/api/health > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          KR3_API_URL=http://127.0.0.1:5505 node kr3/verify-03.mjs
+          kill $API_PID
+
+      - name: КР3. POST с невалидным title
+        run: |
+          node practice-09/src/demo-server.js 5508 &
+          API_PID=$!
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:5508/api/health > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          KR3_WRITE_API_URL=http://127.0.0.1:5508 node kr3/verify-04.mjs
+          kill $API_PID
+
+  database:
+    name: ПР11–ПР12 и КР4 на PostgreSQL 18
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: tip_app
+          POSTGRES_PASSWORD: tippass
+          POSTGRES_DB: tip_tasks
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tip_app -d tip_tasks"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGPASSWORD: tippass
+      DATABASE_URL: postgres://tip_app:tippass@127.0.0.1:5432/tip_tasks
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Клиент PostgreSQL
+        run: |
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+
+      - name: ПР11. Схема, seed, запросы и проверка
+        run: |
+          psql -h 127.0.0.1 -U tip_app -d tip_tasks -v ON_ERROR_STOP=1 -1 -f practice-11/sql/01_schema.sql
+          psql -h 127.0.0.1 -U tip_app -d tip_tasks -v ON_ERROR_STOP=1 -1 -f practice-11/sql/02_seed.sql
+          psql -h 127.0.0.1 -U tip_app -d tip_tasks -v ON_ERROR_STOP=1 -f practice-11/sql/03_queries.sql
+          psql -h 127.0.0.1 -U tip_app -d tip_tasks -v ON_ERROR_STOP=1 -f practice-11/sql/04_variant.sql
+          psql -h 127.0.0.1 -U tip_app -d tip_tasks -v ON_ERROR_STOP=1 -f practice-11/checks/schema.check.sql
+
+      - name: ПР12. Тесты и интеграция с базой
+        working-directory: practice-12
+        run: |
+          npm ci
+          npm test
+          npm run check:db
+
+      - name: КР4. Генерация SQL и интеграционный тест
+        run: |
+          node kr4/verify-03.mjs
+          node kr4/verify-04.mjs
+
+      - name: КР4. PATCH /api/tasks/4
+        run: |
+          npm --prefix practice-12 start &
+          API_PID=$!
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:5505/api/health > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          node kr4/verify-01.mjs
           kill $API_PID
