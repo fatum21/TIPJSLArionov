@@ -12,6 +12,7 @@ const dist = path.join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(path.join(dist, 'docs'), { recursive: true });
 mkdirSync(path.join(dist, 'screenshots'), { recursive: true });
+mkdirSync(path.join(dist, 'downloads'), { recursive: true });
 
 // 1. Статические страницы сайта.
 for (const file of ['index.html', 'kr1.html', 'kr2.html', 'kr3.html', 'kr4.html', 'style.css', 'kr1.js', 'kr4.js']) {
@@ -47,13 +48,19 @@ for (const report of ['kr1', 'kr2', 'kr3', 'kr4']) {
   if (file) cpSync(path.join(folder, file), path.join(dist, 'docs', report + '.docx'));
 }
 
-// 4. Живая форма ПР4 (обычные ES-модули, без сборки).
+// 4. Архивы контрольных работ для скачивания.
+for (const name of ['kr3', 'kr4']) {
+  const file = path.join(root, 'downloads', name + '.zip');
+  if (existsSync(file)) cpSync(file, path.join(dist, 'downloads', name + '.zip'));
+}
+
+// 5. Живая форма ПР4 (обычные ES-модули, без сборки).
 cpSync(path.join(root, 'practice-04'), path.join(dist, 'demo', 'practice-04'), {
   recursive: true,
   filter: source => !source.includes('node_modules'),
 });
 
-// 5. Сборка React-приложения ПР7 с относительными путями.
+// 6. Сборка React-приложения ПР7 с относительными путями.
 execFileSync(
   process.platform === 'win32' ? 'npm.cmd' : 'npm',
   ['run', 'build', '--', '--base=./', '--outDir=../dist/demo/practice-07', '--emptyOutDir'],
