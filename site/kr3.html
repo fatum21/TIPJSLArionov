@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КР3 — React, API и сервер</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">ТИП</span> Контрольные работы</a>
+      <nav aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="kr1.html">КР1</a>
+        <a href="kr2.html">КР2</a>
+        <a class="active" href="kr3.html">КР3</a>
+        <a href="kr4.html">КР4</a>
+        <a class="external" href="https://github.com/fatum21/TIPJSLArionov" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Контрольная работа № 3</p>
+      <h1>React-компоненты, интеграция с API и сервер</h1>
+      <p class="lead">Фильтрация задач в React, состояние загрузки через собственный хук, GET с фильтром на Express и серверная валидация POST. Использованы готовые решения ПР7–ПР9.</p>
+      <div class="meta">
+        <span>4 задания</span>
+        <span>ПР7, ПР8, ПР9</span>
+        <span class="badge ok">КР3 · проверено</span>
+      </div>
+    </section>
+
+    <h2>Задания и результаты</h2>
+    <div class="tasks">
+      <article class="task">
+        <div class="task-num">1</div>
+        <div>
+          <h3>Компоненты и фильтрация в React</h3>
+          <p><code>TaskList</code> и <code>TaskFilters</code> получают данные и обработчики из <code>App</code>; пустой массив показывает заглушку, а не пустой блок.</p>
+          <div class="result"><strong>Проверено:</strong> фильтр «Завершенные» оставляет 5 задач — id 1, 10, 16, 25, 31; кнопка получает <code>filter-button--active</code>.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">2</div>
+        <div>
+          <h3>Хук useTaskData и состояние загрузки</h3>
+          <p>Хук хранит <code>tasks</code>, <code>isLoading</code> и <code>error</code>, отменяет устаревшие ответы через <code>AbortController</code>.</p>
+          <div class="result"><strong>Проверено:</strong> консоль показывает <code>isLoading=true, tasks.length=0</code>, затем <code>isLoading=false, tasks.length=7</code>.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">3</div>
+        <div>
+          <h3>GET /api/tasks?completed=true</h3>
+          <p>Фильтрация выполняется на сервере: клиент получает уже готовую выборку с метаданными.</p>
+          <div class="result"><strong>Проверено:</strong> HTTP 200, <code>meta.total = 5</code>, id <code>[1, 10, 16, 25, 31]</code>, <code>content-type: application/json</code>.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">4</div>
+        <div>
+          <h3>Валидация POST /api/tasks</h3>
+          <p>Сервер проверяет <code>title</code>, <code>priority</code> и <code>categoryId</code> до записи и возвращает ошибки по полям.</p>
+          <div class="result"><strong>Проверено:</strong> <code>title: "   "</code> → HTTP 400, <code>VALIDATION_ERROR</code>, <code>details.title</code>; запись не создана.</div>
+        </div>
+      </article>
+    </div>
+
+    <h2>Живое приложение ПР7</h2>
+    <div class="demo">
+      <div class="demo-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span>practice-07 · React + Vite</span>
+        <a class="demo-link" href="demo/practice-07/index.html" target="_blank" rel="noopener">Открыть отдельно ↗</a>
+      </div>
+      <iframe src="demo/practice-07/index.html" title="Приложение ПР7: список задач на React" loading="lazy"></iframe>
+    </div>
+    <p style="color:var(--muted);font-size:14px;margin-top:12px">Приложение запущено с начальным фильтром варианта 1 — «В работе». Нажмите «Завершенные», чтобы увидеть те же 5 задач, что на скриншоте 1. Данные хранятся в памяти браузера.</p>
+
+    <h2>Фактический вывод</h2>
+    <div class="figures two">
+      <div>
+        <h3 style="margin-top:0">Консоль ПР8</h3>
+        <pre class="code">[ПР8] isLoading=true, tasks.length=0
+[ПР8] isLoading=true, tasks.length=0
+[ПР8] isLoading=false, tasks.length=7</pre>
+        <p style="color:var(--muted);font-size:14px">Две строки загрузки — проверочный рендер <code>StrictMode</code>; итоговое состояние — 7 задач.</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Ответ GET с фильтром</h3>
+        <pre class="code">HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+
+{
+  "meta": { "total": 5,
+    "filters": { "completed": true } },
+  "data": [
+    { "id": 1, "completed": true },
+    { "id": 10, "completed": true }
+  ]
+}</pre>
+      </div>
+    </div>
+
+    <h2>Листинг</h2>
+    <pre class="code"><span class="c">// practice-09/src/routes.js (фрагмент)</span>
+router.get(<span class="s">'/tasks'</span>, (req, res) =&gt; {
+  const filters = parseFilters(
+    new URL(req.originalUrl, <span class="s">'http://localhost'</span>).searchParams
+  );
+  const data = store.listTasks(filters);
+  res.json({
+    data,
+    meta: { total: data.length, filters }
+  });
+});</pre>
+
+    <h2>Скриншоты</h2>
+    <div class="figures two">
+      <figure class="shot">
+        <img src="screenshots/kr3/kr3-1.png" alt="Приложение ПР7 с фильтром Завершенные">
+        <figcaption><strong>Скриншот 1.</strong> Фильтр «Завершенные»: 5 задач, активная кнопка, заглушка для пустого списка.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr3/kr3-2.png" alt="Консоль DevTools с логами загрузки">
+        <figcaption><strong>Скриншот 2.</strong> Консоль ПР8: переход от загрузки к 7 задачам.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr3/kr3-3.png" alt="Ответ GET completed=true">
+        <figcaption><strong>Скриншот 3.</strong> Задание 3: HTTP 200 и пять выполненных задач.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr3/kr3-4.png" alt="Ответ 400 на невалидный POST">
+        <figcaption><strong>Скриншот 4.</strong> Задание 4: HTTP 400, <code>VALIDATION_ERROR</code> и описание ошибки title.</figcaption>
+      </figure>
+    </div>
+
+    <h2>Итог</h2>
+    <div class="panel">
+      <div class="checks">
+        <div class="check">ПР7 — 28/28, ПР8 — 23/23 + 14/14 + 15/15, ПР9 — 90/90.</div>
+        <div class="check">Все ответы получены фактическими запросами к запущенным серверам.</div>
+        <div class="check">Серверная валидация не доверяет телу запроса и вызывается до записи.</div>
+      </div>
+      <div class="actions">
+        <a class="button primary" href="docs/kr3.docx">Скачать DOCX</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov/tree/main/kr3" target="_blank" rel="noopener">Папка КР3 на GitHub</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov/tree/main/practice-09" target="_blank" rel="noopener">Сервер ПР9</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Ларионов Роман · ЭФБО-15-25 · 2026</span>
+      <span><a href="index.html">Все контрольные работы</a></span>
+    </div>
+  </footer>
+</body>
+</html>

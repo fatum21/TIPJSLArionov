@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КР1 — основы JavaScript</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">ТИП</span> Контрольные работы</a>
+      <nav aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a class="active" href="kr1.html">КР1</a>
+        <a href="kr2.html">КР2</a>
+        <a href="kr3.html">КР3</a>
+        <a href="kr4.html">КР4</a>
+        <a class="external" href="https://github.com/fatum21/TIPJSLArionov" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Контрольная работа № 1</p>
+      <h1>Основы JavaScript</h1>
+      <p class="lead">Сводка выполнения задач, отбор невыполненных, смена статуса без мутации исходных данных и браузерный сценарий. Использованы готовые решения ПР1–ПР3.</p>
+      <div class="meta">
+        <span>4 задания</span>
+        <span>ПР1, ПР2, ПР3</span>
+        <span class="badge ok">82/82 проверки</span>
+      </div>
+    </section>
+
+    <h2>Задания и результаты</h2>
+    <div class="tasks">
+      <article class="task">
+        <div class="task-num">1</div>
+        <div>
+          <h3>Сводка выполнения задач</h3>
+          <p><code>summarizeProgress(total, completed)</code> возвращает остаток, процент и текстовый статус; для пустого набора — «Задач пока нет», для некорректных данных — ошибку.</p>
+          <div class="result"><strong>Проверено:</strong> <code>(12, 5)</code> → осталось 7, 41.7 %, «В работе»; <code>(0, 0)</code> → пустая сводка; <code>(5, 6)</code> → ошибка без обычной сводки.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">2</div>
+        <div>
+          <h3>Отбор невыполненных задач</h3>
+          <p><code>getPendingTasks</code> возвращает новый массив, сохраняя порядок и не изменяя исходный набор.</p>
+          <div class="result"><strong>Проверено:</strong> <code>getPendingTasks(demoTasks)</code> → id <code>[4, 7]</code>; пустой массив → <code>[]</code>.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">3</div>
+        <div>
+          <h3>Смена статуса задачи</h3>
+          <p><code>setTaskCompleted(tasks, id, value)</code> меняет только выбранную задачу и только для корректного id и строгого boolean.</p>
+          <div class="result"><strong>Проверено:</strong> у задачи 4 в результате <code>true</code>, в исходном массиве остаётся <code>false</code>; id 777 отклоняется без изменений.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">4</div>
+        <div>
+          <h3>Браузерный сценарий с фильтрами</h3>
+          <p>Приложение ПР3: фильтр «В работе», отметка задачи и пересчёт сводки.</p>
+          <div class="result"><strong>Проверено:</strong> после отметки задачи id 4 в выборке остаётся только id 7; сводка — всего 4, выполнено 3, осталось 1, прогресс 75.0 %.</div>
+        </div>
+      </article>
+    </div>
+
+    <h2>Живая демонстрация сводки</h2>
+    <div class="panel">
+      <p style="margin-top:0;color:var(--muted)">Тот же алгоритм, что в <code>practice-01/src/progress.js</code>: проверка диапазонов, остаток, процент с одним знаком и статус.</p>
+      <div class="tool">
+        <div class="field">
+          <label for="total">Всего задач, 0–1000</label>
+          <input id="total" type="number" value="12" min="0" max="1000" step="1">
+        </div>
+        <div class="field">
+          <label for="completed">Выполнено</label>
+          <input id="completed" type="number" value="5" min="0" step="1">
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <button class="button primary" id="calc" type="button">Рассчитать</button>
+        </div>
+      </div>
+      <div class="output ok" id="summary" role="status" aria-live="polite">Всего: 12, выполнено: 5, осталось: 7, прогресс: 41.7%, статус: В работе</div>
+    </div>
+
+    <h2>Листинг</h2>
+    <pre class="code"><span class="c">// practice-01/src/progress.js</span>
+function summarizeProgress(totalTasks, completedTasks) {
+  if (!isValidTotalTasks(totalTasks)) {
+    return { ok: false, error: <span class="s">'Ошибка: totalTasks должен быть целым числом 0..1000'</span> };
+  }
+  if (!isValidCompletedTasks(completedTasks, totalTasks)) {
+    return { ok: false, error: <span class="s">'Ошибка: completedTasks должен быть целым числом 0..totalTasks'</span> };
+  }
+  if (totalTasks === 0) {
+    return { ok: true, empty: true, status: <span class="s">'Задач пока нет'</span> };
+  }
+  return {
+    ok: true,
+    empty: false,
+    totalTasks,
+    completedTasks,
+    remaining: totalTasks - completedTasks,
+    percent: formatPercent(completedTasks, totalTasks),
+    status: getProgressStatus(completedTasks, totalTasks)
+  };
+}</pre>
+
+    <h2>Скриншоты</h2>
+    <div class="figures two">
+      <figure class="shot">
+        <img src="screenshots/kr1/screenshot1.png" alt="Вывод summarizeProgress в консоли">
+        <figcaption><strong>Скриншот 1.</strong> Фактический вывод <code>summarizeProgress</code>: (12, 5), (0, 0) и (5, 6).</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr1/screenshot2.png" alt="Вывод getPendingTasks в консоли">
+        <figcaption><strong>Скриншот 2.</strong> <code>getPendingTasks(demoTasks)</code> → <code>[4, 7]</code>, пустой массив → <code>[]</code>.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr1/screenshot3.png" alt="Вывод setTaskCompleted в консоли">
+        <figcaption><strong>Скриншот 3.</strong> <code>setTaskCompleted</code>: результат изменён, исходный массив — нет.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr1/screenshot4.png" alt="Приложение ПР3 с фильтром В работе">
+        <figcaption><strong>Скриншот 4.</strong> Приложение ПР3: фильтр «В работе» после отметки задачи id 4.</figcaption>
+      </figure>
+    </div>
+
+    <h2>Итог</h2>
+    <div class="panel">
+      <div class="checks">
+        <div class="check">Самопроверка <code>node kr1/checks/selftest.js</code> — успешно 82, ошибок 0.</div>
+        <div class="check">Граничные случаи: пустой набор, неверные типы, отсутствующий id.</div>
+        <div class="check">Браузерный сценарий подтверждён отдельным скриншотом.</div>
+      </div>
+      <div class="actions">
+        <a class="button primary" href="docs/kr1.docx">Скачать DOCX</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov/tree/main/kr1" target="_blank" rel="noopener">Папка КР1 на GitHub</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov/tree/main/practice-03" target="_blank" rel="noopener">Приложение ПР3</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Ларионов Роман · ЭФБО-15-25 · 2026</span>
+      <span><a href="index.html">Все контрольные работы</a></span>
+    </div>
+  </footer>
+
+  <script src="kr1.js"></script>
+</body>
+</html>

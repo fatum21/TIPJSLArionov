@@ -14,3 +14,4 @@ desktop.ini
 
 playwright-report/
 test-results/
+dist/

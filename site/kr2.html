@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КР2 — формы, хранение и API</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">ТИП</span> Контрольные работы</a>
+      <nav aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="kr1.html">КР1</a>
+        <a class="active" href="kr2.html">КР2</a>
+        <a href="kr3.html">КР3</a>
+        <a href="kr4.html">КР4</a>
+        <a class="external" href="https://github.com/fatum21/TIPJSLArionov" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Контрольная работа № 2</p>
+      <h1>Формы, хранение и API</h1>
+      <p class="lead">Проверка названия задачи, сохранение в localStorage, получение задач с сервера, обработка HTTP-ошибки и изменение задачи через PATCH. Использованы готовые решения ПР4–ПР6.</p>
+      <div class="meta">
+        <span>5 заданий</span>
+        <span>ПР4, ПР5, ПР6</span>
+        <span class="badge ok">5/5 подтверждено</span>
+      </div>
+    </section>
+
+    <h2>Задания и результаты</h2>
+    <div class="tasks">
+      <article class="task">
+        <div class="task-num">1</div>
+        <div>
+          <h3>Проверка названия задачи</h3>
+          <p><code>validateTaskDraft</code> обрезает пробелы, проверяет длину и возвращает объект с ошибками по полям.</p>
+          <div class="result"><strong>Проверено:</strong> <code>"  Изучить localStorage  "</code> → <code>ok: true</code>, <code>title: "Изучить localStorage"</code>; <code>"   "</code> → <code>ok: false</code>, <code>errors.title</code>.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">2</div>
+        <div>
+          <h3>Сохранение после перезагрузки</h3>
+          <p>Задачи записываются в localStorage с версией формата и восстанавливаются при открытии страницы.</p>
+          <div class="result"><strong>Проверено:</strong> после добавления задачи 20 и перезагрузки данные на месте, ключ <code>tip-js-practice-04:demo</code>, <code>version: 1</code>.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">3</div>
+        <div>
+          <h3>Получение задач с сервера</h3>
+          <p><code>getTasks({ completed: false, priority: "high" })</code> обращается к API и возвращает отфильтрованный набор.</p>
+          <div class="result"><strong>Проверено:</strong> HTTP 200, задачи id <code>[4, 13, 34]</code>, <code>meta.total = 3</code>.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">4</div>
+        <div>
+          <h3>Обработка HTTP-ошибки</h3>
+          <p><code>getTaskById(999)</code> различает сетевую ошибку и ответ сервера с ошибкой.</p>
+          <div class="result"><strong>Проверено:</strong> <code>kind: "http"</code>, <code>status: 404</code>, понятное сообщение о задаче.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">5</div>
+        <div>
+          <h3>Изменение задачи через API</h3>
+          <p>Отметка задачи отправляет <code>PATCH</code>, затем список перечитывается с сервера.</p>
+          <div class="result"><strong>Проверено:</strong> <code>PATCH /api/tasks/4</code> → 200, повторный <code>GET /api/tasks?completed=false</code> → 200, задача исчезла из выборки.</div>
+        </div>
+      </article>
+    </div>
+
+    <h2>Живая форма ПР4</h2>
+    <div class="demo">
+      <div class="demo-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span>practice-04 · localStorage</span>
+        <a class="demo-link" href="demo/practice-04/index.html" target="_blank" rel="noopener">Открыть отдельно ↗</a>
+      </div>
+      <iframe src="demo/practice-04/index.html" title="Приложение ПР4: задачи и localStorage" loading="lazy"></iframe>
+    </div>
+    <p style="color:var(--muted);font-size:14px;margin-top:12px">Форма, фильтры и сохранение работают прямо на этом сайте. Задания 3–5 используют серверный API и поэтому подтверждены скриншотами ниже.</p>
+
+    <h2>Листинг</h2>
+    <pre class="code"><span class="c">// practice-04/src/form-validation.js (фрагмент)</span>
+export function validateTaskDraft(draft) {
+  const errors = {};
+  const title = String(draft.title ?? <span class="s">''</span>).trim();
+
+  if (!title) {
+    errors.title = <span class="s">'Название не может состоять только из пробелов.'</span>;
+  } else if (title.length &gt; 100) {
+    errors.title = <span class="s">'Название должно быть не длиннее 100 символов.'</span>;
+  }
+
+  return Object.keys(errors).length
+    ? { ok: false, errors }
+    : { ok: true, value: { ...draft, title } };
+}</pre>
+
+    <h2>Скриншоты</h2>
+    <div class="figures two">
+      <figure class="shot">
+        <img src="screenshots/kr2/kr2-1.png" alt="Проверка названия в консоли">
+        <figcaption><strong>Скриншот 1.</strong> Задание 1: обрезка пробелов и ошибка для пустого названия.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr2/kr2-2.png" alt="Приложение и localStorage">
+        <figcaption><strong>Скриншот 2.</strong> Задание 2: приложение ПР4 и сохранённый набор <code>version: 1</code> в localStorage.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr2/kr2-3.png" alt="Ответ API со списком задач">
+        <figcaption><strong>Скриншот 3.</strong> Задание 3: фактический ответ API, id <code>[4, 13, 34]</code>, <code>meta.total = 3</code>.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr2/kr2-4.png" alt="HTTP-ошибка 404">
+        <figcaption><strong>Скриншот 4.</strong> Задание 4: <code>kind: "http"</code>, <code>status: 404</code> для отсутствующей задачи.</figcaption>
+      </figure>
+    </div>
+    <figure class="shot" style="margin-top:22px">
+      <img src="screenshots/kr2/kr2-5.png" alt="Изменение задачи через API">
+      <figcaption><strong>Скриншот 5.</strong> Задание 5: <code>PATCH /api/tasks/4</code> и повторное чтение списка после изменения.</figcaption>
+    </figure>
+
+    <h2>Итог</h2>
+    <div class="panel">
+      <div class="checks">
+        <div class="check">Все пять сценариев выполнены на готовых решениях ПР4–ПР6.</div>
+        <div class="check">Валидация и localStorage дополнительно доступны в живой форме выше.</div>
+        <div class="check">Серверные ответы подтверждены фактическими скриншотами.</div>
+      </div>
+      <div class="actions">
+        <a class="button primary" href="docs/kr2.docx">Скачать DOCX</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov/tree/main/kr2" target="_blank" rel="noopener">Папка КР2 на GitHub</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov/tree/main/practice-04" target="_blank" rel="noopener">Исходный код ПР4</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Ларионов Роман · ЭФБО-15-25 · 2026</span>
+      <span><a href="index.html">Все контрольные работы</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>КР4 — SQL и персистентность</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">ТИП</span> Контрольные работы</a>
+      <nav aria-label="Основная навигация">
+        <a href="index.html">Главная</a>
+        <a href="kr1.html">КР1</a>
+        <a href="kr2.html">КР2</a>
+        <a href="kr3.html">КР3</a>
+        <a class="active" href="kr4.html">КР4</a>
+        <a class="external" href="https://github.com/fatum21/TIPJSLArionov" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Контрольная работа № 4</p>
+      <h1>SQL, серверная архитектура и персистентность</h1>
+      <p class="lead">PATCH через маршруты записи, схема PostgreSQL с чистой SQL-выборкой, динамический генератор запросов и интеграционный тест слоя хранения. Использованы готовые решения ПР10–ПР12.</p>
+      <div class="meta">
+        <span>4 задания</span>
+        <span>ПР10, ПР11, ПР12</span>
+        <span>PostgreSQL 18</span>
+        <span class="badge ok">тест БД пройден</span>
+      </div>
+    </section>
+
+    <h2>Задания и результаты</h2>
+    <div class="tasks">
+      <article class="task">
+        <div class="task-num">1</div>
+        <div>
+          <h3>Изменение задачи через PATCH</h3>
+          <p>Маршруты записи ПР10 проверяют id и поля, сохраняют только переданные значения и возвращают обновлённый объект.</p>
+          <div class="result"><strong>Проверено:</strong> <code>PATCH /api/tasks/4</code> с <code>{"title":"Подготовить модель задач","completed":true}</code> → HTTP 200; повторный <code>GET</code> отдаёт <code>completed: true</code>.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">2</div>
+        <div>
+          <h3>Реляционная схема и чистый SQL</h3>
+          <p>Таблицы <code>categories</code> и <code>tasks</code>: первичные ключи, <code>NOT NULL</code>, <code>DEFAULT</code>, <code>CHECK</code>, внешний ключ <code>ON DELETE RESTRICT</code> и индекс по категории.</p>
+          <div class="result"><strong>Проверено:</strong> <code>WHERE completed = false AND priority = 'high' ORDER BY id</code> → id 4, 13 и 34; проверка схемы — 41/41.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">3</div>
+        <div>
+          <h3>Программная генерация SQL</h3>
+          <p><code>buildListTasksQuery(filters)</code> собирает <code>WHERE</code> только из переданных условий и использует плейсхолдеры <code>$1…$n</code>.</p>
+          <div class="result"><strong>Проверено:</strong> фильтр <code>{completed: false}</code> → SQL с <code>completed = $1</code> и параметром <code>[false]</code>; значения не попадают в текст запроса.</div>
+        </div>
+      </article>
+
+      <article class="task">
+        <div class="task-num">4</div>
+        <div>
+          <h3>Слой хранения и тест БД</h3>
+          <p><code>createPostgresStore</code> реализует CRUD через пул <code>pg</code>, а тест проверяет полный цикл на реальной базе.</p>
+          <div class="result"><strong>Проверено:</strong> <code>npm run check:db</code> → <code>pass 1</code>, <code>fail 0</code>, код завершения 0; данные сохраняются после перезапуска API.</div>
+        </div>
+      </article>
+    </div>
+
+    <h2>Интерактивный SQL-конструктор</h2>
+    <div class="panel">
+      <p style="margin-top:0;color:var(--muted)">Алгоритм повторяет <code>practice-12/src/query-builders.js</code>: условия добавляются только для заполненных фильтров, значения выносятся в массив параметров.</p>
+      <div class="tool">
+        <div class="field">
+          <label for="completed">Статус</label>
+          <select id="completed">
+            <option value="">любой</option>
+            <option value="false" selected>не выполнено</option>
+            <option value="true">выполнено</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="priority">Приоритет</label>
+          <select id="priority">
+            <option value="">любой</option>
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="category">Категория</label>
+          <select id="category">
+            <option value="">любая</option>
+            <option value="1">1 — Учёба</option>
+            <option value="2">2 — Проект</option>
+            <option value="3">3 — Организация</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="q">Поиск по названию</label>
+          <input id="q" type="text" placeholder="например, провер" autocomplete="off">
+        </div>
+      </div>
+      <pre class="code" id="sql-output" aria-live="polite"></pre>
+      <div class="output" id="sql-values"></div>
+    </div>
+
+    <h2>Результат запроса Q2</h2>
+    <div class="panel">
+      <p style="margin-top:0;color:var(--muted)">Фактический вывод PostgreSQL 18 для незавершённых задач высокого приоритета.</p>
+      <table>
+        <thead><tr><th>id</th><th>title</th><th>completed</th><th>priority</th><th>category_id</th></tr></thead>
+        <tbody>
+          <tr><td>4</td><td>Подготовить модель задач</td><td>f</td><td>high</td><td>2</td></tr>
+          <tr><td>13</td><td>Разобрать Promise</td><td>f</td><td>high</td><td>1</td></tr>
+          <tr><td>34</td><td>Провести рефакторинг клиента</td><td>f</td><td>high</td><td>2</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-bottom:0;color:var(--muted);font-size:14px">Схема: PK, <code>CHECK</code> на приоритет и длину, FK на категории, индекс <code>tasks_category_id_idx</code>.</p>
+    </div>
+
+    <h2>Листинг</h2>
+    <pre class="code"><span class="c">// practice-12/src/query-builders.js (фрагмент)</span>
+export function buildListTasksQuery(filters) {
+  const conditions = [];
+  const values = [];
+
+  if (filters.completed !== null &amp;&amp; filters.completed !== undefined) {
+    values.push(filters.completed);
+    conditions.push(`completed = $${values.length}`);
+  }
+  if (filters.priority) {
+    values.push(filters.priority);
+    conditions.push(`priority = $${values.length}`);
+  }
+  if (filters.categoryId) {
+    values.push(filters.categoryId);
+    conditions.push(`category_id = $${values.length}`);
+  }
+  if (filters.q) {
+    values.push(`%${escapeLikePattern(filters.q)}%`);
+    conditions.push(`title ILIKE $${values.length} ESCAPE '\\'`);
+  }
+
+  let text = `SELECT ${taskColumns} FROM public.tasks`;
+  if (conditions.length) text += ` WHERE ${conditions.join(' AND ')}`;
+  text += ' ORDER BY id';
+  return { text, values };
+}</pre>
+
+    <h2>Скриншоты</h2>
+    <div class="figures two">
+      <figure class="shot">
+        <img src="screenshots/kr4/kr4-1.png" alt="PATCH запрос к API">
+        <figcaption><strong>Скриншот 1.</strong> Задание 1: <code>PATCH /api/tasks/4</code> → 200 и повторное чтение.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr4/kr4-2.png" alt="psql: схема и выборка">
+        <figcaption><strong>Скриншот 2.</strong> Задание 2: <code>\d public.tasks</code> и выборка незавершённых задач high.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr4/kr4-3.png" alt="Сгенерированный SQL">
+        <figcaption><strong>Скриншот 3.</strong> Задание 3: SQL с плейсхолдером <code>$1</code> и параметром <code>false</code>.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="screenshots/kr4/kr4-4.png" alt="Интеграционный тест PostgreSQL">
+        <figcaption><strong>Скриншот 4.</strong> Задание 4: <code>npm run check:db</code>, <code>pass 1</code>, <code>fail 0</code>.</figcaption>
+      </figure>
+    </div>
+
+    <h2>Итог</h2>
+    <div class="panel">
+      <div class="checks">
+        <div class="check">ПР10 — 174/174, ПР11 — проверка схемы 41/41, ПР12 — 25 тестов + интеграционный тест БД.</div>
+        <div class="check">SQL-запросы параметризованы; <code>%</code>, <code>_</code> и <code>\</code> в поиске экранируются.</div>
+        <div class="check">Тест БД проверяет создание, чтение, фильтрацию, обновление, удаление и сброс набора.</div>
+      </div>
+      <div class="actions">
+        <a class="button primary" href="docs/kr4.docx">Скачать DOCX</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov/tree/main/kr4" target="_blank" rel="noopener">Папка КР4 на GitHub</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov/tree/main/practice-12" target="_blank" rel="noopener">Слой хранения ПР12</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Ларионов Роман · ЭФБО-15-25 · 2026</span>
+      <span><a href="index.html">Все контрольные работы</a></span>
+    </div>
+  </footer>
+
+  <script src="kr4.js"></script>
+</body>
+</html>

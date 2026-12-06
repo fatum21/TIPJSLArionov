@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Контрольные работы № 1–4 — ТИП</title>
+  <meta name="description" content="Контрольные работы по технологиям индустриального программирования: JavaScript, формы и API, React и сервер, SQL и PostgreSQL.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">ТИП</span> Контрольные работы</a>
+      <nav aria-label="Основная навигация">
+        <a class="active" href="index.html">Главная</a>
+        <a href="kr1.html">КР1</a>
+        <a href="kr2.html">КР2</a>
+        <a href="kr3.html">КР3</a>
+        <a href="kr4.html">КР4</a>
+        <a class="external" href="https://github.com/fatum21/TIPJSLArionov" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Технологии индустриального программирования · 3 семестр</p>
+      <h1>Контрольные работы № 1–4</h1>
+      <p class="lead">Один сайт со всеми контрольными работами: задания, фактические результаты, скриншоты, листинги и рабочие демонстрации. Решения выросли из практических работ ПР1–ПР12.</p>
+      <div class="meta">
+        <span>Ларионов Роман</span>
+        <span>ЭФБО-15-25</span>
+        <span>Вариант 1</span>
+        <span>Обновлено 07.12.2026</span>
+      </div>
+      <div class="actions">
+        <a class="button primary" href="kr1.html">Начать с КР1</a>
+        <a class="button" href="https://github.com/fatum21/TIPJSLArionov" target="_blank" rel="noopener">Исходный код на GitHub</a>
+      </div>
+    </section>
+
+    <div class="grid">
+      <a class="card" href="kr1.html">
+        <div class="card-top"><span class="card-number">КР1</span><span class="badge ok">82/82</span></div>
+        <h3>Основы JavaScript</h3>
+        <p>Сводка выполнения задач, отбор невыполненных, смена статуса и браузерный сценарий.</p>
+        <div class="card-foot">4 задания · открыть отчёт →</div>
+      </a>
+
+      <a class="card" href="kr2.html">
+        <div class="card-top"><span class="card-number">КР2</span><span class="badge ok">5 заданий</span></div>
+        <h3>Формы, хранение и API</h3>
+        <p>Валидация названия, сохранение в localStorage, запросы к API, ошибки HTTP и PATCH.</p>
+        <div class="card-foot">5 заданий · живая форма →</div>
+      </a>
+
+      <a class="card" href="kr3.html">
+        <div class="card-top"><span class="card-number">КР3</span><span class="badge ok">4 задания</span></div>
+        <h3>React, API и сервер</h3>
+        <p>Компоненты и фильтры, хук загрузки, GET с фильтром и серверная валидация POST.</p>
+        <div class="card-foot">4 задания · живое приложение →</div>
+      </a>
+
+      <a class="card" href="kr4.html">
+        <div class="card-top"><span class="card-number">КР4</span><span class="badge ok">PostgreSQL 18</span></div>
+        <h3>SQL и персистентность</h3>
+        <p>PATCH через API, схема и выборка SQL, генератор запросов, интеграционный тест базы.</p>
+        <div class="card-foot">4 задания · SQL-конструктор →</div>
+      </a>
+    </div>
+
+    <h2>Что проверено</h2>
+    <div class="panel">
+      <table>
+        <thead>
+          <tr><th>Работа</th><th>Проверки</th><th>Фактический результат</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>КР1</td><td>Самопроверка <code>kr1/checks/selftest.js</code></td><td>82 успешно, 0 ошибок</td></tr>
+          <tr><td>КР2</td><td>Сценарии ПР4–ПР6 и вывод консоли</td><td>5 заданий подтверждены скриншотами</td></tr>
+          <tr><td>КР3</td><td>ПР7 — 28/28, ПР8 — 52/52, ПР9 — 90/90</td><td>Фильтр, консоль, GET 200, POST 400</td></tr>
+          <tr><td>КР4</td><td>ПР10 — 174/174, ПР11 — 41/41, ПР12 — тест БД</td><td>PATCH 200, SQL, сборщик, <code>pass 1</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notice">
+      <strong>Как устроен сайт.</strong> Клиентские задания КР2 и КР3 можно потрогать прямо здесь: форма с localStorage и React-приложение с фильтрами. Серверные задания КР3 и КР4 требуют Node.js и PostgreSQL, поэтому на статическом сайте показаны их реальные ответы, скриншоты и интерактивный SQL-конструктор. Полный код и DOCX-отчёты лежат в репозитории.
+    </div>
+
+    <h2>Маршрут курса</h2>
+    <div class="timeline">
+      <div class="timeline-item"><strong>КР1 · JavaScript</strong><span>функции, массивы, неизменяемость, DOM</span></div>
+      <div class="timeline-item"><strong>КР2 · Формы и API</strong><span>валидация, localStorage, fetch, ошибки HTTP</span></div>
+      <div class="timeline-item"><strong>КР3 · React и сервер</strong><span>компоненты, хуки, Express, серверная валидация</span></div>
+      <div class="timeline-item"><strong>КР4 · SQL и PostgreSQL</strong><span>схема, запросы, генератор SQL, слой хранения</span></div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Ларионов Роман · ЭФБО-15-25 · 2026</span>
+      <span><a href="https://github.com/fatum21/TIPJSLArionov" target="_blank" rel="noopener">Репозиторий</a> · <a href="https://github.com/adyshkins/TIP-JS" target="_blank" rel="noopener">Курс ТИП</a></span>
+    </div>
+  </footer>
+</body>
+</html>

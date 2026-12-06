@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Сборка интерфейса ПР7
+    name: Сборка сайта контрольных работ
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -25,17 +25,18 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Сборка Vite
+      - name: Зависимости интерфейса ПР7
         working-directory: practice-07
-        run: |
-          npm ci
-          npm run build -- --base=/TIPJSLArionov/
+        run: npm ci
+
+      - name: Сборка сайта
+        run: node site/build.mjs
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: practice-07/dist
+          path: dist
 
   deploy:
     name: Публикация
